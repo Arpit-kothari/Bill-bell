@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0b3a6f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 70'%3E%3Crect width='70' height='70' rx='16' fill='%230b3a6f'/%3E%3Cpath d='M35 12c-11 0-18 8-18 19v12l-5 8h46l-5-8V31c0-11-7-19-18-19z' fill='%23f5b301'/%3E%3Ccircle cx='35' cy='58' r='5' fill='%23f5b301'/%3E%3C/svg%3E">
+<title>BillBell - Bills, payments and reminders</title>
+<meta name="claude:search" content="Shop billing and pending payment tracker. Create bills, record part payments in cash or online, track purchases, and send WhatsApp, SMS or voice reminders 7 days before the due date. Like a credit ledger or payment reminder app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#e3e6ea;--pri:#0b3a6f;--ok:#1a7f37;--warn:#b45309;--bad:#c62828;--wbg:#fff4e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#1a2028;--tx:#e8ebef;--mut:#9aa4b2;--bd:#2c3540;--pri:#5b9dff;--ok:#4cc26b;--warn:#f0a43a;--bad:#ff6b6b;--wbg:#2e2411}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#1a2028;--tx:#e8ebef;--mut:#9aa4b2;--bd:#2c3540;--pri:#5b9dff;--ok:#4cc26b;--warn:#f0a43a;--bad:#ff6b6b;--wbg:#2e2411}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:20px;margin:6px 0 12px}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(11,58,111,.08)}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 10px;border-radius:8px;cursor:pointer}
+button.p{background:var(--pri);border-color:var(--pri);color:#fff;width:100%;margin-top:12px;padding:11px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{white-space:nowrap;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid transparent;font-weight:600;background:color-mix(in srgb,currentColor 12%,transparent)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.amt{font-weight:700;font-size:17px}.mut{color:var(--mut);font-size:13px}
+.banner{background:var(--wbg);border:1px solid var(--warn);color:var(--tx);border-radius:12px;padding:12px;margin-bottom:12px}
+.stats{display:flex;gap:8px;margin-bottom:12px}.stats div{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:17px}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.hdr{display:flex;justify-content:space-between;align-items:center;background:#0b3a6f;color:#fff;margin:-14px -14px 16px;padding:12px 14px;border-radius:0 0 16px 16px}.brand{display:flex;align-items:center;gap:10px}.bn{font-size:19px;font-weight:700;line-height:1.1}.bs{font-size:12px;opacity:.8;margin-top:2px}#dots{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+.menu{position:absolute;right:0;top:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px;z-index:5;min-width:150px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.menu button{width:100%;text-align:left;border:0}
+#bnav{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;display:none;background:var(--card);border-top:1px solid var(--bd);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:20}
+#bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:6px 2px}
+#bnav button.on{color:var(--pri);font-weight:700}
+#bnav svg{width:22px;height:22px}
+.lnk{border:0;background:none;color:var(--pri);font-weight:600;padding:0}.or{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:12px;color:var(--mut)}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--bd)}
+
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170' viewBox='0 0 170 170' fill='none' stroke='%230b3a6f' stroke-opacity='0.10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-14 40 40)'%3E%3Cpath d='M40 16c-9 0-15 7-15 16v10l-5 7h40l-5-7V32c0-9-6-16-15-16z'/%3E%3Ccircle cx='40' cy='56' r='4'/%3E%3Cpath d='M36 34h8M40 30v14M36 38h8'/%3E%3C/g%3E%3Cg transform='rotate(10 125 120)'%3E%3Crect x='105' y='94' width='40' height='52' rx='5'/%3E%3Cpath d='M113 108h24M113 118h24M113 128h14'/%3E%3Cpath d='M105 146l5 5 5-5 5 5 5-5 5 5 5-5 5 5'/%3E%3C/g%3E%3Cg transform='rotate(14 140 30) scale(.6)' %3E%3Cpath d='M233 40c-9 0-15 7-15 16v10l-5 7h40l-5-7V56c0-9-6-16-15-16z'/%3E%3C/g%3E%3C/svg%3E");background-size:170px 170px}
+@media (prefers-color-scheme:dark){body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170' viewBox='0 0 170 170' fill='none' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-14 40 40)'%3E%3Cpath d='M40 16c-9 0-15 7-15 16v10l-5 7h40l-5-7V32c0-9-6-16-15-16z'/%3E%3Ccircle cx='40' cy='56' r='4'/%3E%3Cpath d='M36 34h8M40 30v14M36 38h8'/%3E%3C/g%3E%3Cg transform='rotate(10 125 120)'%3E%3Crect x='105' y='94' width='40' height='52' rx='5'/%3E%3Cpath d='M113 108h24M113 118h24M113 128h14'/%3E%3Cpath d='M105 146l5 5 5-5 5 5 5-5 5 5 5-5 5 5'/%3E%3C/g%3E%3Cg transform='rotate(14 140 30) scale(.6)' %3E%3Cpath d='M233 40c-9 0-15 7-15 16v10l-5 7h40l-5-7V56c0-9-6-16-15-16z'/%3E%3C/g%3E%3C/svg%3E")}}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheetbox{width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;margin:0}
+.fab{position:fixed;right:14px;bottom:78px;background:#f5b301;color:#0b3a6f;font-weight:700;border:0;border-radius:99px;padding:12px 18px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:15}
+.ptitle{font-size:20px;margin:4px 0 14px;font-weight:700;color:var(--pri)}
+.avatar{width:58px;height:58px;border-radius:50%;background:#0b3a6f;color:#f5b301;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.out{width:100%;color:var(--bad);margin-top:6px}
+.authbg{position:fixed;inset:0;background:#0b3a6f;overflow:auto;padding:24px 16px;z-index:50}
+.authbg .wm{position:fixed;left:50%;top:50%;width:520px;max-width:130vw;transform:translate(-50%,-50%) rotate(-12deg);opacity:.10;pointer-events:none}
+input[readonly]{background:transparent}
+</style>
+</head>
+<body>
+<main>
+<div class="hdr" id="hdr"><div class="brand"><svg width="40" height="40" viewBox="0 0 70 70" aria-hidden="true"><rect width="70" height="70" rx="16" fill="#ffffff"/><path d="M35 12c-11 0-18 8-18 19v12l-5 8h46l-5-8V31c0-11-7-19-18-19z" fill="#f5b301"/><circle cx="35" cy="58" r="5" fill="#f5b301"/><text x="35" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0b3a6f">₹</text></svg><div><div class="bn">BillBell</div><div class="bs" id="hShop"></div></div></div><div style="position:relative"><button id="dots" aria-label="Menu" style="font-size:20px;line-height:1;padding:4px 12px">⋮</button><div id="menu" class="menu" style="display:none"><div class="mut" id="mUser" style="padding:4px 10px;word-break:break-all"></div><button id="mOut">Log out</button></div></div></div>
+<div id="home">
+<div id="banner"></div>
+<div class="stats"><div><b id="sTot">0</b><span class="mut">Total pending</span></div><div><b id="sDue">0</b><span class="mut">Due soon</span></div><div><b id="sOver">0</b><span class="mut">Late</span></div></div>
+
+<div id="billSheet" class="sheet"><div class="card sheetbox">
+<h2>New bill</h2>
+<label>Your shop name (from Shop Details)</label>
+<input id="shop" readonly placeholder="Add your shop name in Shop Details first">
+<label>Customer shop name</label><input id="cshop" placeholder="e.g. Ram Kirana Store"><label>Owner name</label><input id="name">
+<label>Mobile number (10 digits)</label><input id="phone" inputmode="numeric" maxlength="10">
+<div class="row"><div><label>Pending amount (₹)</label><input id="amt" type="number" inputmode="decimal"></div>
+<div><label>Payment due in (days)</label><input id="days" type="number" value="45"></div></div>
+<label>Bill date</label><input id="bdate" type="date">
+<button class="p" id="add">Save bill</button>
+<div class="note">Due date = bill date + days. Reminders show up 7 days before the due date.</div>
+<button id="billClose" style="width:100%;margin-top:8px">Cancel</button>
+</div></div>
+<button id="fabBill" class="fab">+ New bill</button>
+
+<input id="q" placeholder="🔍 Search by shop or owner name" style="margin-bottom:8px"><div id="qsum" class="card" style="display:none"></div>
+<div id="list"></div>
+<div class="note">For a part payment, tap "+ Payment received" and the pending amount reduces automatically. Reminders use the new pending amount. Your data is saved to your account. Reminders due today appear at the top. Send them with the WhatsApp, SMS and Voice buttons.</div>
+</div><div id="sumpage" style="display:none"></div><div id="purpage" style="display:none"></div><div id="shoppage" style="display:none"></div><div id="loginpage" style="display:none"></div></main>
+<nav id="bnav"><button id="nHome"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button><button id="nPur"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg>Purchase</button><button id="nSum"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 21h18M6 21v-9M12 21V5M18 21v-6"/></svg>Summary</button><button id="nShop"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18M5 9v11h14V9M9 20v-6h6v6"/></svg>Shop</button></nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+var app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),uid=null,loaded=false,shopData={};
+var bills=[];
+function persist(){if(!uid||!loaded)return;setDoc(doc(db,"users",uid),{bills:bills,purch:purch,shop:shopData}).catch(function(e){alert("Could not save data: "+e.message)})}
+function load(){}
+function save(){persist()}
+var $=function(i){return document.getElementById(i)};
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return iso(d)}
+function diff(a,b){return Math.round((new Date(a+"T00:00:00")-new Date(b+"T00:00:00"))/864e5)}
+function fmt(s){var d=new Date(s+"T00:00:00");return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var today=iso(new Date());
+$("bdate").value=today;
+var payOpen=0,payPre="";
+function paidSum(b){return(b.pays||[]).reduce(function(s,p){return s+(+p.a)},0)}
+function rem(b){return Math.max(0,(+b.amt)-paidSum(b))}
+function histTxt(b){return(b.pays&&b.pays.length)?" ("+b.pays.map(function(p){return fmt(p.d)+": ₹"+p.a+(p.m?" "+p.m:"")}).join(", ")+")":""}
+function payForm(b){return '<div class="acts"><select id="paymode" style="padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"><option value="Cash">Cash</option><option value="Online">Online</option></select><input id="payin" value="'+payPre+'" type="number" inputmode="decimal" placeholder="Amount received (max ₹'+rem(b)+')" style="flex:1;min-width:0"><button data-a="paysave" data-i="'+b.id+'">Add</button></div>'}
+function msg(b){var s=$("shop").value.trim()||"Our shop";return "Hello "+b.name+", this is a reminder from "+s+": your payment of Rs "+rem(b)+" is due on "+fmt(b.due)+". Please pay on time. Thank you."}
+function status(b){if(b.paid)return"paid";var left=diff(b.due,today);if(left<0)return"late";if(left<=7)return"soon";return"wait"}
+function render(){
+ var open=bills.filter(function(b){return!b.paid}),tot=0,soon=0,late=0;
+ open.forEach(function(b){tot+=rem(b);var s=status(b);if(s=="soon")soon++;if(s=="late")late++});
+ $("sTot").textContent="₹"+tot;$("sDue").textContent=soon;$("sOver").textContent=late;
+ var need=open.filter(function(b){var s=status(b);return(s=="soon"||s=="late")&&!b.sent});
+ $("banner").innerHTML=need.length?'<div class="banner"><b>'+need.length+' customer(s) to remind today:</b><br>'+need.map(function(b){return esc(b.cshop||b.name)+" (₹"+rem(b)+")"}).join(", ")+"</div>":"";
+ var q=$("q").value.trim().toLowerCase();
+ var sorted=bills.filter(function(b){return!q||(b.name+" "+(b.cshop||"")+" "+b.phone).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return(a.paid-b.paid)||a.due.localeCompare(b.due)});
+ var qb=0,qp=0,qr=0;sorted.forEach(function(b){qb+=+b.amt;qp+=b.paid?+b.amt:paidSum(b);qr+=b.paid?0:rem(b)});
+ $("qsum").style.display=(q&&sorted.length)?"block":"none";
+ $("qsum").innerHTML=(q&&sorted.length)?'<div class="mut" style="margin-bottom:8px">"'+esc($("q").value.trim())+'" · '+sorted.length+' bill(s)</div><div class="stats" style="margin:0"><div><b>₹'+qb+'</b><span class="mut">Total billed</span></div><div><b style="color:var(--ok)">₹'+qp+'</b><span class="mut">Received</span></div><div><b style="color:var(--bad)">₹'+qr+'</b><span class="mut">Pending</span></div></div>':"";
+ $("list").innerHTML=sorted.length?sorted.map(function(b){
+  var s=status(b),left=diff(b.due,today);
+  var lab={paid:["Paid","var(--ok)"],late:["Late by "+(-left)+" days","var(--bad)"],soon:["Due in "+left+" days","var(--warn)"],wait:["Reminder: "+fmt(addDays(b.due,-7)),"var(--mut)"]}[s];
+  return '<div class="card"><div class="top"><div><b>'+esc(b.cshop||b.name)+'</b>'+(b.cshop?'<div>'+esc(b.name)+'</div>':'')+'<div class="mut">'+esc(b.phone)+'</div><div class="mut">Bill date: '+fmt(b.bill||b.due)+' · Due date: '+fmt(b.due)+'</div></div><div style="text-align:right"><div class="amt">₹'+(b.paid?esc(b.amt):rem(b)+' pending')+'</div><span class="chip" style="color:'+lab[1]+'">'+lab[0]+'</span></div></div><div class="mut" style="margin-top:6px">Total ₹'+esc(b.amt)+' · Received ₹'+paidSum(b)+histTxt(b)+'</div>'+
+  (b.paid?"":'<div class="acts"><button data-a="wa" data-i="'+b.id+'">WhatsApp</button><button data-a="sms" data-i="'+b.id+'">SMS</button><button data-a="voice" data-i="'+b.id+'">🔊 Voice</button><button data-a="call" data-i="'+b.id+'">Call</button><button data-a="pay" data-i="'+b.id+'">+ Payment received</button><button data-a="paid" data-i="'+b.id+'">✓ Mark fully paid</button></div>'+(payOpen==b.id?payForm(b):''))+
+  '<div class="acts"><button data-a="del" data-i="'+b.id+'">Delete</button></div></div>'}).join(""):'<div class="card mut">'+(q?'No bills found.':'No bills yet.')+'</div>';
+}
+$("q").addEventListener("input",render);
+$("add").onclick=function(){
+ var n=$("name").value.trim(),p=$("phone").value.trim(),a=$("amt").value,d=parseInt($("days").value,10)||45,bd=$("bdate").value||today;
+ if(!n||p.length<10||!(+a>0)){$("add").textContent="Enter name, 10-digit mobile and amount";setTimeout(function(){$("add").textContent="Save bill"},2000);return}
+ bills.push({id:Date.now(),cshop:$("cshop").value.trim(),name:n,phone:p,amt:a,bill:bd,due:addDays(bd,d),paid:false,sent:false});
+ save();$("cshop").value=$("name").value=$("phone").value=$("amt").value="";render();$("billSheet").style.display="none"};
+$("fabBill").onclick=function(){$("billSheet").style.display="flex"};
+$("billClose").onclick=function(){$("billSheet").style.display="none"};
+$("list").onclick=function(e){
+ var t=e.target.closest("button");if(!t)return;
+ var b=bills.find(function(x){return x.id==t.dataset.i}),a=t.dataset.a;if(!b)return;
+ var num="91"+b.phone;
+ if(a=="wa"){b.sent=true;window.open("https://wa.me/"+num+"?text="+encodeURIComponent(msg(b)),"_blank")}
+ else if(a=="sms"){b.sent=true;window.location.href="sms:+"+num+"?body="+encodeURIComponent(msg(b))}
+ else if(a=="call"){window.location.href="tel:+"+num}
+ else if(a=="voice"){
+  if(!window.speechSynthesis){return}
+  speechSynthesis.cancel();
+  var s=$("shop").value.trim()||"our shop";var u=new SpeechSynthesisUtterance("Hello "+b.name+". This is a reminder from "+s+". Your payment of "+rem(b)+" rupees is due on "+fmt(b.due)+". Please pay on time. Thank you.");u.lang="en-IN";u.rate=0.9;speechSynthesis.speak(u);b.sent=true}
+ else if(a=="pay"){payOpen=(payOpen==b.id)?0:b.id;payPre=""}
+ else if(a=="paysave"){var v=parseFloat($("payin").value);if(v>0){v=Math.min(v,rem(b));(b.pays=b.pays||[]).push({d:today,a:v,m:$("paymode").value});if(rem(b)<=0){b.paid=true}payOpen=0}}
+ else if(a=="paid"){payOpen=b.id;payPre=rem(b)}
+ else if(a=="del"){bills=bills.filter(function(x){return x.id!=b.id})}
+ save();render()};
+var sumM="",sumY="",MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function showSum(){
+ var fb=bills.filter(function(b){var d=b.bill||b.due;return(!sumY||d.slice(0,4)==sumY)&&(!sumM||d.slice(5,7)==sumM)}),n=fb.length,tb=0,tp=0,tr=0,cash=0,onl=0,late=0,g={};
+ fb.forEach(function(b){var got=b.paid?+b.amt:paidSum(b),r=b.paid?0:rem(b);tb+=+b.amt;tp+=got;tr+=r;if(status(b)=="late")late++;
+  (b.pays||[]).forEach(function(p){if(p.m=="Online")onl+=+p.a;else if(p.m=="Cash")cash+=+p.a});
+  var k=b.cshop||b.name;g[k]=g[k]||{n:0,b:0,p:0,r:0};g[k].n++;g[k].b+=+b.amt;g[k].p+=got;g[k].r+=r});
+ var other=tp-cash-onl;
+ var ys={};bills.forEach(function(b){ys[(b.bill||b.due).slice(0,4)]=1});ys[today.slice(0,4)]=1;
+ var ss='style="padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"';
+ var sel='<div class="row" style="margin-bottom:12px"><select id="sM" '+ss+'><option value="">Month</option>'+MN.map(function(m,i){var v=String(i+1).padStart(2,"0");return '<option value="'+v+'"'+(sumM==v?' selected':'')+'>'+m+'</option>'}).join("")+'</select><select id="sY" '+ss+'><option value="">Year</option>'+Object.keys(ys).sort().reverse().map(function(y){return '<option value="'+y+'"'+(sumY==y?' selected':'')+'>'+y+'</option>'}).join("")+'</select></div>';
+ var lbl=((sumM?MN[+sumM-1]:"")+(sumY?" "+sumY:"")).trim();
+ var cy=sumY||today.slice(0,4),ms=[0,0,0,0,0,0,0,0,0,0,0,0],mx=1,bi=-1;
+ bills.forEach(function(b){var d=b.bill||b.due;if(d.slice(0,4)==cy)ms[+d.slice(5,7)-1]+=+b.amt});
+ ms.forEach(function(v,i){if(v>mx){mx=v}if(v>0&&(bi<0||v>ms[bi]))bi=i});
+ var kf=function(v){return v>=100000?(v/100000).toFixed(1).replace(".0","")+"L":v>=1000?(v/1000).toFixed(1).replace(".0","")+"k":String(v)};
+ var chart='<div class="card"><b>📈 Monthly Sales · '+cy+'</b><div style="display:flex;align-items:flex-end;gap:4px;height:140px;margin-top:12px">'+ms.map(function(v,i){var h=Math.round(v/mx*100);var on=(sumM&&+sumM==i+1);return '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span class="mut" style="font-size:9px">'+(v?kf(v):"")+'</span><div style="width:100%;height:'+(v?Math.max(h,3):1)+'px;background:'+(on?'var(--ok)':'var(--pri)')+';border-radius:3px 3px 0 0;opacity:'+(v?1:.25)+'"></div></div>'}).join("")+'</div><div style="display:flex;gap:4px;margin-top:4px">'+MN.map(function(m){return '<span class="mut" style="flex:1;text-align:center;font-size:9px">'+m.slice(0,3)+'</span>'}).join("")+'</div><div class="mut" style="margin-top:10px">'+(bi>=0?'Best month: <b>'+MN[bi]+'</b> (₹'+ms[bi]+')':'No sales this year yet.')+' · Year total ₹'+ms.reduce(function(a,c){return a+c},0)+'</div></div>';
+ var rows=Object.keys(g).sort(function(a,c){return g[c].r-g[a].r}).map(function(k){var x=g[k];return '<div class="card"><div class="top"><b>'+esc(k)+'</b><span class="mut">'+x.n+' bill(s)</span></div><div class="mut" style="margin-top:6px">Total ₹'+x.b+' · Received ₹'+x.p+' · <b style="color:var(--bad)">Pending ₹'+x.r+'</b></div></div>'}).join("");
+ $("sumpage").innerHTML='<h2 class="ptitle">Summary</h2>'+
+  sel+'<div class="card" style="background:#0b3a6f;color:#fff;border-color:#0b3a6f"><div style="font-size:12px;opacity:.8">'+(lbl?esc(lbl)+' Sales':'Month Sales')+'</div><div style="font-size:30px;font-weight:700;margin:2px 0">₹'+tb+'</div><div style="font-size:12px;opacity:.8">'+n+' bill(s)</div></div>'+
+  '<div class="stats"><div><b style="color:var(--ok)">₹'+tp+'</b><span class="mut">Received</span></div><div><b style="color:var(--bad)">₹'+tr+'</b><span class="mut">Pending</span></div></div>'+
+  chart+'<div class="card"><b>How payments were received</b><div class="mut" style="margin-top:6px">Cash: ₹'+cash+' · Online: ₹'+onl+(other>0?' · Mode not recorded: ₹'+other:'')+'</div><div class="mut" style="margin-top:6px">Late bills: '+late+'</div></div>'+
+  '<h2 style="margin-top:16px">Shop-wise summary</h2>'+(rows||'<div class="card mut">No bills yet.</div>');
+ $("home").style.display="none";$("sumpage").style.display="block";$("purpage").style.display="none";$("shoppage").style.display="none";$("menu").style.display="none";window.scrollTo(0,0)}
+$("sumpage").onclick=function(e){if(e.target.closest("#back")){$("sumpage").style.display="none";$("home").style.display="block";render()}};
+$("sumpage").onchange=function(e){if(e.target.id=="sM"){sumM=e.target.value;showSum()}else if(e.target.id=="sY"){sumY=e.target.value;showSum()}};
+$("dots").onclick=function(e){e.stopPropagation();$("menu").style.display=$("menu").style.display=="none"?"block":"none"};
+document.addEventListener("click",function(){$("menu").style.display="none"});
+
+var purch=[],pM="",pY="",pQ="",pOpen=0,SSt="padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;width:100%";
+function loadPur(){}
+function savePur(){persist()}
+function pSum(p){return(p.pays||[]).reduce(function(s,x){return s+(+x.a)},0)}
+function pRem(p){return Math.max(0,(+p.amt)-pSum(p))}
+function modeSel(id){return '<select id="'+id+'" style="'+SSt+'"><option value="Cash">Cash</option><option value="Online">Online</option></select>'}
+function showPur(){
+ var ys={};purch.forEach(function(p){ys[p.date.slice(0,4)]=1});ys[today.slice(0,4)]=1;
+ $("purpage").innerHTML='<h2 class="ptitle">Purchase</h2>'+
+ '<div id="pSheet" class="sheet"><div class="card sheetbox"><h2>New purchase</h2><label>Supplier / shop name</label><input id="pSup"><label>What did you buy (item)</label><input id="pItem"><div class="row"><div><label>Total amount (₹)</label><input id="pAmt" type="number" inputmode="decimal"></div><div><label>Paid now (₹)</label><input id="pPaid" type="number" inputmode="decimal"></div></div><div class="row"><div><label>Payment mode</label>'+modeSel("pMode")+'</div><div><label>Purchase date</label><input id="pDate" type="date" value="'+today+'"></div></div><button class="p" id="pAdd">Save purchase</button><button id="pClose" style="width:100%;margin-top:8px">Cancel</button></div></div>'+
+ '<div class="row" style="margin-bottom:8px"><select id="pM" style="'+SSt+'"><option value="">Month</option>'+MN.map(function(m,i){var v=String(i+1).padStart(2,"0");return '<option value="'+v+'"'+(pM==v?' selected':'')+'>'+m+'</option>'}).join("")+'</select><select id="pY" style="'+SSt+'"><option value="">Year</option>'+Object.keys(ys).sort().reverse().map(function(y){return '<option value="'+y+'"'+(pY==y?' selected':'')+'>'+y+'</option>'}).join("")+'</select></div>'+
+ '<input id="pQ" placeholder="🔍 Search by supplier or item" value="'+esc(pQ)+'" style="margin-bottom:8px"><div id="pTot"></div><div id="pList"></div><button id="fabPur" class="fab">+ New purchase</button>';
+ $("home").style.display="none";$("sumpage").style.display="none";$("purpage").style.display="block";$("shoppage").style.display="none";$("menu").style.display="none";window.scrollTo(0,0);renderPur()}
+function renderPur(){
+ var q=pQ.trim().toLowerCase();
+ var f=purch.filter(function(p){return(!pY||p.date.slice(0,4)==pY)&&(!pM||p.date.slice(5,7)==pM)&&(!q||(p.sup+" "+(p.item||"")).toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return b.date.localeCompare(a.date)});
+ var t=0,d=0,r=0;f.forEach(function(p){t+=+p.amt;d+=pSum(p);r+=pRem(p)});
+ $("pTot").innerHTML='<div class="card"><div class="mut" style="margin-bottom:8px">'+(pM?MN[+pM-1]:"All months")+(pY?" "+pY:"")+' purchases · '+f.length+' entries</div><div class="stats" style="margin:0"><div><b>₹'+t+'</b><span class="mut">Total purchase</span></div><div><b style="color:var(--ok)">₹'+d+'</b><span class="mut">Paid</span></div><div><b style="color:var(--bad)">₹'+r+'</b><span class="mut">Due to suppliers</span></div></div></div>';
+ $("pList").innerHTML=f.length?f.map(function(p){var rm=pRem(p),h=(p.pays&&p.pays.length)?" ("+p.pays.map(function(x){return fmt(x.d)+": ₹"+x.a+" "+x.m}).join(", ")+")":"";
+  return '<div class="card"><div class="top"><div><b>'+esc(p.sup)+'</b>'+(p.item?'<div>'+esc(p.item)+'</div>':'')+'<div class="mut">'+fmt(p.date)+'</div></div><div style="text-align:right"><div class="amt">₹'+p.amt+'</div><span class="chip" style="color:'+(rm>0?'var(--bad)':'var(--ok)')+'">'+(rm>0?'Pending ₹'+rm:'Paid in full')+'</span></div></div><div class="mut" style="margin-top:6px">Paid ₹'+pSum(p)+h+'</div><div class="acts">'+(rm>0?'<button data-a="ppay" data-i="'+p.id+'">+ Add payment</button>':'')+'<button data-a="pdel" data-i="'+p.id+'">Delete</button></div>'+(pOpen==p.id&&rm>0?'<div class="acts">'+modeSel("pPayMode")+'<input id="pPayIn" type="number" inputmode="decimal" value="'+rm+'" style="flex:1;min-width:0"><button data-a="psave" data-i="'+p.id+'">Add</button></div>':'')+'</div>'}).join(""):'<div class="card mut">No purchases found.</div>'}
+$("purpage").onclick=function(e){
+ var t=e.target.closest("button");if(!t)return;
+ if(t.id=="fabPur"){$("pSheet").style.display="flex";return}
+ if(t.id=="pClose"){$("pSheet").style.display="none";return}
+ if(t.id=="pBack"){$("purpage").style.display="none";$("home").style.display="block";render();return}
+ if(t.id=="pAdd"){var sup=$("pSup").value.trim(),amt=parseFloat($("pAmt").value),dt=$("pDate").value||today,pd=Math.min(parseFloat($("pPaid").value)||0,amt||0);
+  if(!sup||!(amt>0)){t.textContent="Enter supplier name and amount";setTimeout(function(){t.textContent="Save purchase"},2000);return}
+  purch.push({id:Date.now(),sup:sup,item:$("pItem").value.trim(),amt:amt,date:dt,pays:pd>0?[{d:dt,a:pd,m:$("pMode").value}]:[]});
+  savePur();["pSup","pItem","pAmt","pPaid"].forEach(function(i){$(i).value=""});renderPur();$("pSheet").style.display="none";return}
+ var p=purch.find(function(x){return x.id==t.dataset.i}),a=t.dataset.a;if(!p)return;
+ if(a=="ppay"){pOpen=(pOpen==p.id)?0:p.id}
+ else if(a=="psave"){var v=Math.min(parseFloat($("pPayIn").value)||0,pRem(p));if(v>0){(p.pays=p.pays||[]).push({d:today,a:v,m:$("pPayMode").value})}pOpen=0}
+ else if(a=="pdel"){purch=purch.filter(function(x){return x.id!=p.id})}
+ savePur();renderPur()};
+$("purpage").oninput=function(e){if(e.target.id=="pQ"){pQ=e.target.value;renderPur()}};
+$("purpage").onchange=function(e){if(e.target.id=="pM"){pM=e.target.value;renderPur()}else if(e.target.id=="pY"){pY=e.target.value;renderPur()}};
+
+
+function getSD(){return shopData}
+function applyShop(){$("shop").value=shopData.name||"";$("hShop").textContent=shopData.name||""}
+var shEdit=false;
+function showShop(){
+ var d=getSD(),ro=shEdit?'':'readonly';
+ function f(id,l,k,x){return '<label>'+l+'</label><input id="'+id+'" '+ro+' '+(x||'')+' value="'+esc(d[k]||"")+'">'}
+ var ini=(d.name||"?").trim().charAt(0).toUpperCase();
+ $("shoppage").innerHTML='<h2 class="ptitle">Shop Details</h2><div class="card" style="text-align:center"><div class="avatar">'+esc(ini)+'</div><div style="font-weight:600;margin-top:6px">'+esc(d.name||"Your shop")+'</div><div class="mut">'+esc($("mUser").textContent)+'</div></div><div class="card">'+f("shN","Shop name","name")+f("shO","Owner name","owner")+f("shM","Mobile number","mobile",'inputmode="numeric" maxlength="10"')+f("shA","Address","addr")+f("shG","GST number (optional)","gst")+(shEdit?'<div class="row" style="margin-top:12px"><button id="shCancel">Cancel</button><button class="p" id="shSave" style="margin-top:0">Save</button></div>':'<button class="p" id="shEdit">Edit</button>')+'<div class="note">This shop name is filled into the bill form automatically and used in customer reminder messages.</div></div><button id="shOut" class="out">Log out</button>';
+ $("home").style.display="none";$("sumpage").style.display="none";$("purpage").style.display="none";$("shoppage").style.display="block";$("menu").style.display="none";window.scrollTo(0,0)}
+$("shoppage").onclick=function(e){
+ var t=e.target.closest("button");if(!t)return;
+ if(t.id=="shEdit"){shEdit=true;showShop();return}
+ if(t.id=="shCancel"){shEdit=false;showShop();return}
+ if(t.id=="shOut"){signOut(auth);return}
+ if(t.id=="shSave"){var n=$("shN").value.trim();if(!n){t.textContent="Enter your shop name";setTimeout(function(){t.textContent="Save"},2000);return}
+  shopData={name:n,owner:$("shO").value.trim(),mobile:$("shM").value.trim(),addr:$("shA").value.trim(),gst:$("shG").value.trim()};persist();
+  applyShop();shEdit=false;showShop()}};
+
+
+var WM='<svg class="wm" viewBox="0 0 70 70" aria-hidden="true"><rect width="70" height="70" rx="16" fill="#ffffff"/><path d="M35 12c-11 0-18 8-18 19v12l-5 8h46l-5-8V31c0-11-7-19-18-19z" fill="#0b3a6f"/><circle cx="35" cy="58" r="5" fill="#0b3a6f"/></svg>';
+function showLogin(up){
+ ["hdr","home","sumpage","purpage","shoppage"].forEach(function(i){$(i).style.display="none"});$("bnav").style.display="none";
+ var bad=(firebaseConfig.apiKey||"").indexOf("YOUR_")==0;
+ $("loginpage").innerHTML='<div class="authbg">'+WM+'<div style="max-width:420px;margin:24px auto;position:relative"><div class="card" style="padding:28px 20px"><div style="text-align:center;margin-bottom:20px"><svg width="64" height="64" viewBox="0 0 70 70" aria-hidden="true"><rect width="70" height="70" rx="16" fill="#0b3a6f"/><path d="M35 12c-11 0-18 8-18 19v12l-5 8h46l-5-8V31c0-11-7-19-18-19z" fill="#f5b301"/><circle cx="35" cy="58" r="5" fill="#f5b301"/><text x="35" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19" font-weight="700" fill="#0b3a6f">₹</text></svg><div style="font-size:26px;font-weight:700;color:var(--pri);margin-top:8px">BillBell</div><div class="mut">Bills, payments and reminders in one place</div></div><h2 style="font-size:18px">'+(up?'Create your account':'Log in to your account')+'</h2>'+(bad?'<div class="banner">Add your Firebase details in firebase-config.js first.</div>':'')+'<button id="lgG" style="width:100%;height:44px;margin-top:6px"><b style="color:#4285f4">G</b>&nbsp; Continue with Google</button><div class="or">or '+(up?'sign up':'log in')+' with email</div><label>Email</label><input id="lgE" type="email" autocomplete="email" placeholder="name@company.com">'+(up?'<label>Password</label><input id="lgP" type="password" autocomplete="new-password" placeholder="At least 6 characters"><label>Confirm password</label><input id="lgP2" type="password" autocomplete="new-password" placeholder="Re-enter your password">':'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><label style="margin:0">Password</label><button id="lgFg" class="lnk">Forgot password?</button></div><input id="lgP" type="password" autocomplete="current-password" placeholder="Enter your password" style="margin-top:4px">')+'<div id="lgErr" style="color:var(--bad);font-size:13px;margin-top:8px"></div><button class="p" id="lgGo" style="height:44px">'+(up?'Create account':'Log in')+'</button><div class="mut" style="text-align:center;margin-top:16px">'+(up?'Already have an account? ':'New to BillBell? ')+'<button id="lgSw" class="lnk">'+(up?'Log in':'Create account')+'</button></div></div></div></div>';
+ $("loginpage").style.display="block";window.scrollTo(0,0)}
+var lgUp=false;
+function showApp(){$("loginpage").style.display="none";$("hdr").style.display="";$("bnav").style.display="flex";["sumpage","purpage","shoppage"].forEach(function(i){$(i).style.display="none"});$("home").style.display="block";render();window.scrollTo(0,0)}
+function showWelcome(){
+ ["hdr","home","sumpage","purpage","shoppage","bnav"].forEach(function(i){$(i).style.display="none"});
+ $("loginpage").innerHTML='<div class="authbg">'+WM+'<div style="max-width:420px;margin:24px auto;position:relative"><div class="card" style="padding:24px 20px"><div class="mut">Step 1 of 1 · Set up your shop</div><div style="font-size:22px;font-weight:700;color:var(--pri);margin-top:2px">Welcome to BillBell</div><div class="mut" style="margin:2px 0 8px">Your shop name appears on every reminder you send.</div><label>Shop name *</label><input id="wN" placeholder="e.g. Sharma Store"><label>Owner name</label><input id="wO"><label>Mobile number</label><input id="wM" inputmode="numeric" maxlength="10"><label>Address (optional)</label><input id="wA"><div id="lgErr" style="color:var(--bad);font-size:13px;margin-top:8px"></div><button class="p" id="wGo" style="height:44px">Continue</button></div></div></div>';
+ $("loginpage").style.display="block";window.scrollTo(0,0)}
+
+function errMsg(e){var c=e.code||"";return /invalid-credential|wrong-password|user-not-found/.test(c)?"Incorrect email or password":/email-already/.test(c)?"This email is already registered. Log in instead.":/weak-password/.test(c)?"Password must be at least 6 characters":/invalid-email|missing-email/.test(c)?"Enter a valid email":/popup-closed|cancelled/.test(c)?"Google sign-in was closed":/too-many/.test(c)?"Too many attempts. Try again later":"Error: "+(e.message||c)}
+$("loginpage").onclick=async function(e){
+ var t=e.target.closest("button");if(!t)return;var er=$("lgErr");er.style.color="var(--bad)";er.textContent="";
+ if(t.id=="wGo"){var wn=$("wN").value.trim();if(!wn){er.textContent="Enter your shop name";return}
+  shopData={name:wn,owner:$("wO").value.trim(),mobile:$("wM").value.trim(),addr:$("wA").value.trim(),gst:""};persist();applyShop();showApp();return}
+ if(t.id=="lgSw"){lgUp=!lgUp;showLogin(lgUp);return}
+ try{
+  if(t.id=="lgG"){await signInWithPopup(auth,new GoogleAuthProvider());return}
+  var em=$("lgE").value.trim().toLowerCase();
+  if(t.id=="lgFg"){if(!em){er.textContent="Enter your email first";return}await sendPasswordResetEmail(auth,em);er.style.color="var(--ok)";er.textContent="Password reset link sent to your email";return}
+  if(t.id!="lgGo")return;
+  var pw=$("lgP").value;
+  if(lgUp){if(pw!==$("lgP2").value){er.textContent="Passwords don't match";return}await createUserWithEmailAndPassword(auth,em,pw)}
+  else{await signInWithEmailAndPassword(auth,em,pw)}
+ }catch(x){er.textContent=errMsg(x)}};
+$("loginpage").onkeydown=function(e){if(e.key=="Enter"){var b=$("lgGo");if(b)b.click()}};
+$("mOut").onclick=function(){signOut(auth)};
+function showHome(){["sumpage","purpage","shoppage"].forEach(function(i){$(i).style.display="none"});$("home").style.display="block";render();window.scrollTo(0,0)}
+$("nHome").onclick=showHome;$("nSum").onclick=showSum;$("nPur").onclick=showPur;$("nShop").onclick=showShop;
+var navMap={home:"nHome",sumpage:"nSum",purpage:"nPur",shoppage:"nShop"};
+function syncNav(){Object.keys(navMap).forEach(function(k){$(navMap[k]).classList.toggle("on",$(k).style.display!="none")})}
+var mo=new MutationObserver(syncNav);Object.keys(navMap).forEach(function(k){mo.observe($(k),{attributes:true,attributeFilter:["style"]})});syncNav();
+onAuthStateChanged(auth,async function(u){
+ if(!u){uid=null;loaded=false;bills=[];purch=[];shopData={};lgUp=false;showLogin(false);return}
+ try{var s=await getDoc(doc(db,"users",u.uid));var d=s.exists()?s.data():{};bills=d.bills||[];purch=d.purch||[];shopData=d.shop||{};uid=u.uid;loaded=true}
+ catch(x){alert("Could not load data: "+x.message);return}
+ applyShop();
+ $("mUser").textContent=u.email||"";$("bnav").style.display="flex";$("loginpage").style.display="none";$("hdr").style.display="";$("sumpage").style.display="none";$("purpage").style.display="none";$("shoppage").style.display="none";$("home").style.display="block";render();
+ if(!shopData.name){showWelcome()}});
+</script>
+</body>
+</html>
